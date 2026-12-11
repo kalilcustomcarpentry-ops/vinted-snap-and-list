@@ -6,7 +6,7 @@ The app does not save uploaded photos.
 
 ## Deploy
 
-1. Import this private GitHub repository into a Vercel project.
+1. Import this GitHub repository into a Vercel project.
 2. In Vercel project settings, add `GEMINI_API_KEY` as an environment variable.
    Create the key in Google AI Studio; do not put it in `index.html` or commit it.
 3. Optionally set `GEMINI_BEST_MODEL` and `GEMINI_FAST_MODEL` to model IDs
