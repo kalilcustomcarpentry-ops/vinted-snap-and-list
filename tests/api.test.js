@@ -60,3 +60,48 @@ test("requires the server-side Gemini key", async () => {
     else process.env.GEMINI_API_KEY = previousKey;
   }
 });
+
+test("sends a valid request to Gemini and returns the generated listing", async () => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousFetch = global.fetch;
+  process.env.GEMINI_API_KEY = "test-key";
+  const listing = { title: "Test listing", average_price: 20 };
+  let request;
+  global.fetch = async (url, options) => {
+    request = { url, options };
+    return {
+      ok: true,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(listing) }] } }],
+      }),
+    };
+  };
+  const res = response();
+
+  try {
+    await analyze(
+      {
+        method: "POST",
+        body: {
+          photos: [{ base64: "aGVsbG8=", mimeType: "image/jpeg" }],
+          model: "fast",
+          currencyCode: "USD",
+          currencySymbol: "$",
+          vintedDomain: "vinted.com",
+          tone: "friendly",
+          extraNotes: "",
+        },
+      },
+      res,
+    );
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.body, listing);
+    assert.match(request.url, /gemini-2\.5-flash:generateContent$/);
+    assert.equal(request.options.headers["x-goog-api-key"], "test-key");
+  } finally {
+    global.fetch = previousFetch;
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+  }
+});
